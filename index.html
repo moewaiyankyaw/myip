@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>🌐 IP Inspector</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(135deg, #1e3c72, #2a5298);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      color: #fff;
+    }
+
+    .container {
+      width: 90%;
+      max-width: 500px; /* Narrower width */
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(10px);
+      border-radius: 14px;
+      padding: 24px; /* Reduced padding */
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+      opacity: 0;
+      transform: translateY(15px);
+      animation: fadeIn 0.7s forwards;
+    }
+
+    @keyframes fadeIn {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    h1 {
+      text-align: center;
+      font-size: 22px;
+      font-weight: 600;
+      margin-bottom: 18px;
+      color: #ffffff;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+    }
+
+    .result {
+      line-height: 1.7;
+      font-size: 15px;
+      color: #ffffff;
+    }
+
+    .result p {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      opacity: 0;
+      transform: translateX(-10px);
+      animation: itemFadeIn 0.4s forwards;
+    }
+
+    .result p:nth-child(1) { animation-delay: 0.2s; }
+    .result p:nth-child(2) { animation-delay: 0.3s; }
+    .result p:nth-child(3) { animation-delay: 0.4s; }
+    .result p:nth-child(4) { animation-delay: 0.5s; }
+    .result p:nth-child(5) { animation-delay: 0.6s; }
+    .result p:nth-child(6) { animation-delay: 0.7s; }
+    .result p:nth-child(7) { animation-delay: 0.8s; }
+    .result p:nth-child(8) { animation-delay: 0.9s; }
+
+    @keyframes itemFadeIn {
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+
+    .loading {
+      text-align: center;
+      padding: 16px;
+      font-size: 15px;
+      opacity: 0.8;
+      animation: pulse 1.6s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 0.6; }
+      50% { opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <h1>🔍 IP Inspector - Loading your info...</h1>
+    <div id="output"></div>
+  </div>
+
+  <script>
+    window.onload = () => {
+      const output = document.getElementById("output");
+      
+      fetch("https://ipapi.co/json/")
+        .then(response => {
+          if (!response.ok) throw new Error("Network error");
+          return response.json();
+        })
+        .then(data => {
+          document.querySelector("h1").textContent = "🔍 Your IP Details";
+          
+          output.innerHTML = `
+            <p><strong>IP Address:</strong> <span>${data.ip || 'Unknown'}</span></p>
+            <p><strong>Country:</strong> <span>${data.country_name || 'Unknown'} (${data.country_code || 'Unknown'})</span></p>
+            <p><strong>City:</strong> <span>${data.city || 'Unknown'}</span></p>
+            <p><strong>Region:</strong> <span>${data.region || 'Unknown'}</span></p>
+            <p><strong>Coordinates:</strong> <span>${data.latitude != null ? data.latitude + ', ' + data.longitude : '?'}</span></p>
+            <p><strong>ISP / Org:</strong> <span>${data.org || 'Unknown'}</span></p>
+            <p><strong>Timezone:</strong> <span>${data.timezone || 'Unknown'}</span></p>
+            <p><strong>Postal Code:</strong> <span>${data.postal || 'Unknown'}</span></p>
+          `;
+        })
+        .catch(error => {
+          output.innerHTML = `<p style="color: #ff6b6b; text-align: center;">❌ Failed to load: ${error.message}</p>`;
+        });
+    };
+  </script>
+
+</body>
+</html>
